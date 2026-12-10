@@ -48,22 +48,15 @@ General gets `{"status":"unknown",...}`. HR gets a cited Band C range from `hr-s
 
 ### Connect Cursor through MCP
 
-Start the stack, then add a project MCP server (Streamable HTTP). Copy `docs/cursor-mcp.example.json` into `.cursor/mcp.json` (or merge the `knowledge-eng` entry):
+Start the stack, then wire project MCP (Streamable HTTP). Copy `docs/cursor-mcp.example.json` to `.cursor/mcp.json` (already done in this checkout if you used the assistant setup). Three connectors map to the instructor keys:
 
-```json
-{
-  "mcpServers": {
-    "knowledge-eng": {
-      "url": "http://localhost:8000/mcp",
-      "headers": {
-        "X-API-Key": "demo-engineering-key-001"
-      }
-    }
-  }
-}
-```
+| Cursor server | API key team | Visible docs |
+|---|---|---|
+| `knowledge-general` | `general` | 5 `all` documents |
+| `knowledge-hr` | `hr` | 5 `all` + 3 HR |
+| `knowledge-finance` | `finance` | 5 `all` + 3 finance |
 
-Reload MCP in Cursor settings. In Agent chat, ask: *Search knowledge for annual leave allowance, cite the section, then list sources.* Tool schemas expose only `query`, `document_id`, and `section_id` — never a team field.
+Reload MCP: **Cursor Settings → MCP → refresh** (or restart Cursor). In Agent chat with **knowledge-hr** enabled: *How many days of annual leave? Cite the section, then call list_sources.* Schemas expose only `query`, `document_id`, and `section_id` — never `team`.
 
 ### Connect Claude Code through MCP
 
