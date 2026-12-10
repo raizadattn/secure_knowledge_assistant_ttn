@@ -4,7 +4,7 @@ services:
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      ENGINEERING_API_KEY: ${ENGINEERING_API_KEY:-demo-engineering-key-001}
+      GENERAL_API_KEY: ${GENERAL_API_KEY:-demo-general-key-0000001}
       HR_API_KEY: ${HR_API_KEY:-demo-hr-key-00000001}
       FINANCE_API_KEY: ${FINANCE_API_KEY:-demo-finance-key-00001}
       AUDIT_HMAC_KEY: ${AUDIT_HMAC_KEY:-demo-audit-key-local-only}

@@ -2,7 +2,7 @@
 
 ## Scope
 
-Keep changes aligned with the assignment: one Python service, synthetic documents, no extra databases or paid APIs.
+Keep changes aligned with the assignment: one Python service, instructor `sample_docs/sample_docs` corpus, no extra databases or paid APIs. Never index `sample_docs/test_questions_all.md`.
 
 ## Layout
 

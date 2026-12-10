@@ -12,15 +12,15 @@ pytestmark = pytest.mark.skipif(
 
 def test_compose_health_and_ask():
     base = os.environ.get('SMOKE_BASE_URL', 'http://127.0.0.1:8000')
-    key = os.environ.get('ENGINEERING_API_KEY', 'demo-engineering-key-001')
+    key = os.environ.get('GENERAL_API_KEY', 'demo-general-key-0000001')
     health = httpx.get(f'{base}/health', timeout=5)
     assert health.status_code == 200 and health.json()['status'] == 'ok'
     ask = httpx.post(
         f'{base}/ask',
         headers={'X-API-Key': key},
-        json={'question': 'What is the PTO allowance?'},
+        json={'question': 'What are the office hours?'},
         timeout=10,
     )
     assert ask.status_code == 200
     body = ask.json()
-    assert body['status'] == 'answered' and '20 days' in body['answer']
+    assert body['status'] == 'answered' and '9:30' in body['answer']

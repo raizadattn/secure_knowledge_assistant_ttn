@@ -22,7 +22,7 @@ def create_app():
     for handler in logging.getLogger().handlers:
         handler.addFilter(lambda record: not record.name.startswith('mcp.'))
     auth=Auth.from_env(); audit=Audit(os.environ.get('AUDIT_HMAC_KEY',''))
-    knowledge=Knowledge(Path(__file__).resolve().parents[1]/'documents')
+    knowledge=Knowledge()
     service=Service(knowledge,audit); graph=build_graph(knowledge)
     mcp=FastMCP('Secure Knowledge Assistant',stateless_http=True,json_response=True)
 

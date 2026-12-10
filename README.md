@@ -1,6 +1,6 @@
 # Secure Knowledge Assistant
 
-Individual assignment: an access-controlled knowledge assistant for 40 synthetic company documents. The same authorization and retrieval service powers a FastAPI endpoint and three MCP tools for Cursor and Claude Code. All data and demo credentials in this repository are fictional; never publish real company documents or credentials.
+Individual assignment: an access-controlled knowledge assistant for the instructor sample corpus (`sample_docs/sample_docs`, 12 Markdown files). The same authorization and retrieval service powers a FastAPI endpoint and three MCP tools for Cursor and Claude Code. All data and demo credentials in this repository are fictional; never publish real company documents or credentials.
 
 ## Quick start
 
@@ -18,9 +18,9 @@ The service listens on loopback only. Demo keys are deliberately public and **no
 
 ```bash
 curl -s http://localhost:8000/ask \
-  -H 'X-API-Key: demo-engineering-key-001' \
+  -H 'X-API-Key: demo-general-key-0000001' \
   -H 'Content-Type: application/json' \
-  -d '{"question":"What is the PTO allowance?"}'
+  -d '{"question":"What are the office hours?"}'
 ```
 
 The answer contains the original section text plus a document/section citation and structured citation metadata. Example (abridged):
@@ -36,15 +36,15 @@ The answer contains the original section text plus a document/section citation a
 Run the same restricted question as two teams:
 
 ```bash
-for key in demo-engineering-key-001 demo-hr-key-00000001; do
+for key in demo-general-key-0000001 demo-hr-key-00000001; do
   curl -s http://localhost:8000/ask \
     -H "X-API-Key: $key" -H 'Content-Type: application/json' \
-    -d '{"question":"What is the compensation adjustment cap?"}'
+    -d '{"question":"What is the salary range for Band C?"}'
   echo
 done
 ```
 
-Engineering gets `{"status":"unknown","answer":"I don't know based on the available documents.","citations":[]}`. HR gets a cited answer with 8 percent. Missing/invalid keys return HTTP 401; invalid bodies return HTTP 422 without echoing inputs. The body supports only `question` (1–1000 characters). There is no user-supplied team argument. API docs: http://localhost:8000/docs (send the key via curl or another HTTP client).
+General gets `{"status":"unknown",...}`. HR gets a cited Band C range from `hr-salary-bands`. Missing/invalid keys return HTTP 401; invalid bodies return HTTP 422 without echoing inputs. The body supports only `question` (1–1000 characters). There is no user-supplied team argument. API docs: http://localhost:8000/docs (send the key via curl or another HTTP client).
 
 ### Connect Cursor through MCP
 
@@ -97,9 +97,9 @@ flowchart TD
     Auth --> Agent[LangGraph agent]
     Tools --> KB[Shared authorized knowledge service]
     Agent --> KB
-    KB --> Eng[Engineering index: public]
-    KB --> HR[HR index: public + HR]
-    KB --> Fin[Finance index: public + finance]
+    KB --> Gen[General index: all]
+    KB --> HR[HR index: all + HR]
+    KB --> Fin[Finance index: all + finance]
     Tools --> Audit[Redacted JSON audit log]
     Agent --> Audit
 ```
@@ -130,7 +130,7 @@ The compiled LangGraph lives in `app/agent.py`. It uses typed state and conditio
 4. Rerank using 45% vector similarity and 55% meaningful query term coverage; return top 5.
 5. Check evidence conservatively: full meaningful-term coverage, minimum score and a numeric evidence heuristic for quantity questions. If inadequate, rewrite once and retry, then refuse. Extractive answering is intentionally limited to a single section. No model is allowed to authorize retrieval.
 
-Data distribution: 20 public, 10 HR-only and 10 finance-only documents. Engineering sees 20, HR sees 30 and Finance sees 30.
+Data distribution: 5 `all`, 3 `hr`, 3 `finance` documents (11 unique `doc_id`s after dropping superseded leave v1). General sees 5, HR sees 8, Finance sees 8. The Employee Handbook is chunked at `###` subsections. `sample_docs/test_questions_all.md` is the labeled answer key and is not indexed.
 
 ## Security and logging
 
@@ -166,7 +166,7 @@ app/
   security.py      # API-key auth and audit records
   service.py       # shared authorized MCP operations
   main.py          # REST and MCP transport
- documents/       # 40 synthetic Markdown documents
+ sample_docs/     # instructor corpus + answer key (not indexed)
  evaluation/      # labeled questions, runner and measured report
  tests/           # unit and integration tests
  Dockerfile
